@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Donor Dashboard</title>
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:#f2f2f2;
+  position:relative;
+}
+
+/* page split */
+.main-wrapper{
+  display:flex;
+  min-height:100vh;
+}
+
+/* left side */
+.left-panel{
+  width:55%;
+  background:#f8f9fa;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px;
+}
+
+/* right side image */
+.right-panel{
+  width:45%;
+  background-image:url("images/donation.webp");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+/* profile */
+.profile-box{
+  position:absolute;
+  top:20px;
+  right:20px;
+  text-align:right;
+  z-index:10;
+}
+
+.profile-icon{
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:#28a745;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-left:auto;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+.profile-details{
+  display:none;
+  margin-top:10px;
+  background:white;
+  padding:12px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.2);
+  width:220px;
+  text-align:left;
+}
+
+.logout-btn{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  background:#dc3545;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.logout-btn:hover{
+  background:#b52a37;
+}
+
+/* donation box */
+.container{
+  background:#fff;
+  width:100%;
+  max-width:650px;
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.header{
+  margin-bottom:20px;
+}
+
+.header h2{
+  color:#1b5e20;
+  margin-bottom:8px;
+}
+
+.header p{
+  color:#666;
+  font-size:14px;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.form-grid input{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  outline:none;
+  transition:0.3s;
+}
+
+.form-grid input:focus{
+  border-color:#28a745;
+  box-shadow:0 0 5px rgba(40,167,69,0.3);
+}
+
+.full-width{
+  grid-column:1 / 3;
+}
+
+button{
+  background:#28a745;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius:8px;
+  padding:12px 18px;
+  font-size:15px;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#218838;
+}
+
+.action-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.action-row button{
+  flex:1;
+}
+
+.section-title{
+  margin:10px 0 12px;
+  color:#1b5e20;
+}
+
+#list{
+  list-style:none;
+  padding:0;
+  margin-top:10px;
+  max-height:260px;
+  overflow-y:auto;
+}
+
+#list li{
+  background:#f8f9fa;
+  padding:14px;
+  border-radius:10px;
+  margin-bottom:10px;
+  border-left:5px solid #28a745;
+  box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+
+#list li b{
+  color:#1b5e20;
+}
+
+@media(max-width:900px){
+  .main-wrapper{
+    flex-direction:column;
+  }
+
+  .left-panel,
+  .right-panel{
+    width:100%;
+  }
+
+  .right-panel{
+    min-height:260px;
+  }
+}
+
+@media(max-width:600px){
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .full-width{
+    grid-column:auto;
+  }
+
+  .action-row{
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="profile-box">
+  <div class="profile-icon" onclick="toggleProfile()" id="profileIcon">U</div>
+
+  <div class="profile-details" id="profileDetails">
+    <p><b>Name:</b> <span id="pname"></span></p>
+    <p><b>Email:</b> <span id="pemail"></span></p>
+    <p><b>Role:</b> <span id="prole"></span></p>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="main-wrapper">
+
+  <div class="left-panel">
+    <div class="container">
+      <div class="header">
+        <h2>Donate Food</h2>
+        <p>Add food details and help reduce waste.</p>
+      </div>
+
+      <div class="form-grid">
+        <input id="food" type="text" placeholder="Food Name">
+        <input id="qty" type="text" placeholder="Quantity">
+        <input id="time" type="text" placeholder="Expiry Time">
+        <input id="loc" type="text" placeholder="Location">
+      </div>
+
+      <div class="action-row">
+        <button onclick="donate()">Donate</button>
+        <button onclick="loadDonations()">Refresh Donations</button>
+      </div>
+
+      <h3 class="section-title">Available Donations</h3>
+      <ul id="list"></ul>
+    </div>
+  </div>
+
+  <div class="right-panel"></div>
+
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(!user){
+  alert("Please login first");
+  window.location = "login.html";
+}
+
+document.getElementById("pname").innerText = user.name;
+document.getElementById("pemail").innerText = user.email;
+document.getElementById("prole").innerText = user.role;
+document.getElementById("profileIcon").innerText = user.name.charAt(0).toUpperCase();
+
+function toggleProfile(){
+  let box = document.getElementById("profileDetails");
+  if(box.style.display === "block"){
+    box.style.display = "none";
+  }else{
+    box.style.display = "block";
+  }
+}
+
+function logout(){
+  localStorage.removeItem("user");
+  window.location = "login.html";
+}
+
+function donate(){
+  const food = document.getElementById("food").value;
+  const qty = document.getElementById("qty").value;
+  const time = document.getElementById("time").value;
+  const loc = document.getElementById("loc").value;
+
+  if(food === "" || qty === "" || time === "" || loc === ""){
+    alert("Please fill all donation details");
+    return;
+  }
+
+  fetch("http://localhost:5000/donate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      donor_id: user.id,
+      food: food,
+      qty: qty,
+      time: time,
+      loc: loc
+    })
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    loadDonations();
+
+    document.getElementById("food").value = "";
+    document.getElementById("qty").value = "";
+    document.getElementById("time").value = "";
+    document.getElementById("loc").value = "";
+  })
+  .catch(err => {
+    console.log(err);
+    alert("Error while donating");
+  });
+}
+
+function loadDonations(){
+  fetch("http://localhost:5000/donations")
+  .then(res => res.json())
+  .then(data => {
+    let html = "";
+
+    if(data.length === 0){
+      html = "<li>No donations available</li>";
+    }else{
+      data.forEach(d => {
+        html += `
+          <li>
+            <b>Food:</b> ${d.food_name}<br>
+            <b>Quantity:</b> ${d.quantity}<br>
+            <b>Location:</b> ${d.location}<br>
+            <b>Status:</b> ${d.status}
+          </li>
+        `;
+      });
+    }
+
+    document.getElementById("list").innerHTML = html;
+  })
+  .catch(err => {
+    console.log(err);
+    document.getElementById("list").innerHTML = "<li>Error loading donations</li>";
+  });
+}
+
+loadDonations();
+</script>
+
+</body>
+</html>

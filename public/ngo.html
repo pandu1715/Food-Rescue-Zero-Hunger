@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>NGO Dashboard</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#f2f2f2;
+font-family:Arial;
+}
+
+.box{
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+width:450px;
+text-align:center;
+}
+
+button{
+padding:10px 20px;
+background:#28a745;
+color:white;
+border:none;
+cursor:pointer;
+border-radius:5px;
+}
+
+button:hover{
+background:#218838;
+}
+
+#list{
+margin-top:15px;
+text-align:left;
+}
+
+li{
+margin-bottom:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Available Food</h2>
+
+<button type="button" onclick="loadDonations()">Load Food</button>
+
+<ul id="list"></ul>
+
+</div>
+
+<script>
+
+function loadDonations(){
+
+let list = document.getElementById("list");
+list.innerHTML = "Loading...";
+
+fetch("http://localhost:5000/donations")
+.then(response => response.json())
+.then(data => {
+
+list.innerHTML = "";
+
+if(data.length === 0){
+list.innerHTML = "<li>No donations available</li>";
+return;
+}
+
+data.forEach(d => {
+
+let item = document.createElement("li");
+item.innerText = `Food: ${d.food_name} | Qty: ${d.quantity} | Location: ${d.location}`;
+
+list.appendChild(item);
+
+});
+
+})
+.catch(error => {
+
+console.log(error);
+list.innerHTML = "<li>Error loading donations</li>";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Delivery Dashboard</title>
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f2f2f2;
+    font-family:Arial;
+}
+.box{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+    width:400px;
+    text-align:center;
+}
+.box input,
+.box button{
+    display:block;
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#218838;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Assign Delivery</h2>
+    <input id="id" placeholder="Donation ID">
+    <input id="name" placeholder="Person">
+    <input id="phone" placeholder="Phone">
+    <button onclick="assign()">Assign</button>
+</div>
+
+<script>
+function assign(){
+    fetch("http://localhost:5000/assign", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            id:document.getElementById("id").value,
+            name:document.getElementById("name").value,
+            phone:document.getElementById("phone").value
+        })
+    })
+    .then(res=>res.text())
+    .then(msg=>alert(msg));
+}
+</script>
+
+</body>
+</html>
